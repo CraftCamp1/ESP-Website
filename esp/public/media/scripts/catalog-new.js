@@ -449,11 +449,24 @@ var CatalogViewModel = function () {
             }
             var learn_url = program_base_url.replace(/^\/json/, '/learn');
             var url = learn_url + 'mark_classes_interested';
+            var revertInterested = function () {
+                var classes = self.classes();
+                ko.utils.arrayForEach(updates.interested.concat(updates.not_interested),
+                    function (cls_id) {
+                        var cls = classes[cls_id];
+                        cls.interested(cls.interested_saved());
+                    });
+                alert("Your choice couldn't be saved. Reload the page to see your current choices.");
+            };
             $j.ajax({
                 type: "POST",
                 url: url,
                 data: data,
-                success: function () {
+                success: function (response) {
+                    if (!response || response.saved !== true) {
+                        revertInterested();
+                        return;
+                    }
                     // update dirty bits
                     var classes = self.classes();
                     ko.utils.arrayForEach(updates.interested,
@@ -467,6 +480,7 @@ var CatalogViewModel = function () {
                             cls.interested_saved(false);
                         });
                 },
+                error: revertInterested,
                 complete: function () {
                     // if dirty, update again!
                     setTimeout(updateInterested, 1000);

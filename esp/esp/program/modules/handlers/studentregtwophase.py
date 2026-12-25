@@ -401,7 +401,10 @@ class StudentRegTwoPhase(ProgramModuleObj):
         to_expire.update(end_date=datetime.datetime.now())
 
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-            return HttpResponse()
+            return HttpResponse(
+                json.dumps({'saved': True}),
+                content_type='application/json',
+            )
         else:
             return self.goToCore(tl)
 
